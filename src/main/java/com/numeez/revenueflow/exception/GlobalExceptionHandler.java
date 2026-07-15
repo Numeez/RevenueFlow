@@ -4,14 +4,13 @@ import com.numeez.revenueflow.dto.response.ErrorResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import java.time.Instant;
 import java.util.HashMap;
-import java.util.List;
+import java.util.UUID;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -21,7 +20,7 @@ public class GlobalExceptionHandler {
                 .timestamp(Instant.now())
                 .error(HttpStatus.CONFLICT.getReasonPhrase())
                 .status(HttpStatus.CONFLICT.value())
-                .message(exception.getMessage())
+                .message("User already exists")
                 .path(request.getRequestURI())
                 .build();
         return ResponseEntity.status(HttpStatus.CONFLICT)
@@ -30,7 +29,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ErrorResponse> HandleBlankFieldException(MethodArgumentNotValidException exception,HttpServletRequest request){
         var validationErrors = new HashMap<String,String>();
-        exception.getBindingResult().getFieldErrors().forEach(e-> validationErrors.put(e.getField(),e.getDefaultMessage()));
+        exception.getFieldErrors().forEach(e-> validationErrors.put(e.getField(),e.getDefaultMessage()));
         var errorResponse = ErrorResponse.builder()
                 .timestamp(Instant.now())
                 .error(HttpStatus.BAD_REQUEST.getReasonPhrase())
@@ -42,4 +41,17 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                 .body(errorResponse);
     }
+    @ExceptionHandler(CustomerNotFoundException.class)
+    public ResponseEntity<ErrorResponse> HandleCustomerNotFoundException(CustomerNotFoundException exception,HttpServletRequest request){
+        var errorResponse = ErrorResponse.builder()
+                .timestamp(Instant.now())
+                .error(HttpStatus.NOT_FOUND.getReasonPhrase())
+                .status(HttpStatus.NOT_FOUND.value())
+                .message(exception.getMessage())
+                .path(request.getRequestURI())
+                .build();
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(errorResponse);
+    }
+
 }
