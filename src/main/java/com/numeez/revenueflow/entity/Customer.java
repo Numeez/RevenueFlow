@@ -6,6 +6,7 @@ import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.SourceType;
 import org.hibernate.annotations.UpdateTimestamp;
 import jakarta.validation.constraints.Email;
 
@@ -45,12 +46,12 @@ public class Customer {
     @Column(nullable = false)
     @Builder.Default
     private CustomerStatus status = CustomerStatus.ACTIVE;
-    @CreationTimestamp
-    @Column(name = "created_at")
+    @CreationTimestamp(source = SourceType.VM)
+    @Column(name = "created_at",nullable = false,updatable = false)
     private Instant createdAt;
 
-    @UpdateTimestamp
-    @Column(name = "updated_at")
+    @UpdateTimestamp(source = SourceType.VM)
+    @Column(name = "updated_at",nullable = false)
     private Instant updatedAt;
 
 }

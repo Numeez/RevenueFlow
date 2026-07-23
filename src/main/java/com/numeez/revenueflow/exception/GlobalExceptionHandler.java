@@ -10,7 +10,6 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import java.time.Instant;
 import java.util.HashMap;
-import java.util.UUID;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -43,6 +42,18 @@ public class GlobalExceptionHandler {
     }
     @ExceptionHandler(CustomerNotFoundException.class)
     public ResponseEntity<ErrorResponse> HandleCustomerNotFoundException(CustomerNotFoundException exception,HttpServletRequest request){
+        var errorResponse = ErrorResponse.builder()
+                .timestamp(Instant.now())
+                .error(HttpStatus.NOT_FOUND.getReasonPhrase())
+                .status(HttpStatus.NOT_FOUND.value())
+                .message(exception.getMessage())
+                .path(request.getRequestURI())
+                .build();
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(errorResponse);
+    }
+    @ExceptionHandler(UserNotFoundException.class)
+    public ResponseEntity<ErrorResponse> HandleUserNotFoundException(UserNotFoundException exception, HttpServletRequest request){
         var errorResponse = ErrorResponse.builder()
                 .timestamp(Instant.now())
                 .error(HttpStatus.NOT_FOUND.getReasonPhrase())

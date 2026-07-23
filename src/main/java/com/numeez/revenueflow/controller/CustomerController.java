@@ -1,6 +1,7 @@
 package com.numeez.revenueflow.controller;
 
 import com.numeez.revenueflow.dto.request.CreateCustomerRequest;
+import com.numeez.revenueflow.dto.request.CustomerSearchRequest;
 import com.numeez.revenueflow.dto.request.UpdateCustomerRequest;
 import com.numeez.revenueflow.dto.response.CustomerResponse;
 import com.numeez.revenueflow.dto.response.PageResponse;
@@ -59,6 +60,11 @@ public class CustomerController {
             @PathVariable UUID id){
         customerService.deleteCustomer(id);
         return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
+    }
+
+    @GetMapping("/search")
+    public ResponseEntity<PageResponse<CustomerResponse>>searchCustomers(CustomerSearchRequest request,Pageable pageable){
+       return ResponseEntity.ok(customerService.searchCustomer(request,pageable));
     }
 
 

@@ -1,6 +1,7 @@
 package com.numeez.revenueflow.service.impl;
 
 import com.numeez.revenueflow.dto.request.CreateCustomerRequest;
+import com.numeez.revenueflow.dto.request.CustomerSearchRequest;
 import com.numeez.revenueflow.dto.request.UpdateCustomerRequest;
 import com.numeez.revenueflow.dto.response.CustomerResponse;
 import com.numeez.revenueflow.dto.response.PageResponse;
@@ -12,6 +13,10 @@ import com.numeez.revenueflow.mapper.CustomerMapper;
 import com.numeez.revenueflow.repository.CustomerRepository;
 import com.numeez.revenueflow.service.CustomerService;
 
+import com.numeez.revenueflow.specification.CustomerSpecification;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
+import org.springframework.data.jpa.domain.Specification;
 import  org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -29,6 +34,7 @@ public class CustomerServiceImpl implements CustomerService {
     private final CustomerRepository customerRepository;
     private final CustomerMapper customerMapper;
 
+
     @Transactional
     @Override
     public CustomerResponse createCustomer(CreateCustomerRequest request) {
@@ -41,6 +47,9 @@ public class CustomerServiceImpl implements CustomerService {
         var customerEntity = customerMapper.toEntity(request);
         var result = customerRepository.save(customerEntity);
         log.info("User created with email {} and id {}",result.getEmail(),result.getId());
+        log.info("Saved entity: {}", result);
+        log.info("createdAt = {}", result.getCreatedAt());
+        log.info("updatedAt = {}", result.getUpdatedAt());
         return customerMapper.toResponse(result);
 
 
@@ -84,5 +93,17 @@ public class CustomerServiceImpl implements CustomerService {
             throw  new CustomerNotFoundException(id);
         }
         customer.setStatus(CustomerStatus.INACTIVE);
+    }
+
+    @Override
+    public PageResponse<CustomerResponse> searchCustomer(CustomerSearchRequest request, Pageable pageable) {
+        Specification<Customer>  specification = Specification
+                .where(CustomerSpecification.hasStatus(request.getStatus()))
+                .and(CustomerSpecification.hasFirstName(request.getFirstName()))
+                .and(CustomerSpecification.hasLastName(request.getLastName()))
+                .and(CustomerSpecification.hasEmail(request.getEmail()))
+                .and(CustomerSpecification.hasPhoneNumber(request.getPhoneNumber()));
+        var result = customerRepository.findAll(specification,pageable);
+        return customerMapper.toPageResponse(result);
     }
 }
